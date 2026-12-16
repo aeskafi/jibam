@@ -1,0 +1,104 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/vazirmatn/400.css';
+@import '@fontsource/vazirmatn/500.css';
+@import '@fontsource/vazirmatn/600.css';
+@import '@fontsource/vazirmatn/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', 'Vazirmatn', system-ui, sans-serif;
+    background-color: #f5f6f8;
+    color: #0f172a;
+  }
+  html.dark body {
+    background-color: #121316;
+    color: #f1f5f9;
+  }
+  body.font-persian {
+    font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif;
+  }
+}
+
+/* Global Dark Mode surface overrides for elevated Dribbble/MiHome cards & inputs */
+html.dark .bg-white {
+  background-color: #1b1c20 !important;
+}
+html.dark .bg-slate-50 {
+  background-color: #121316 !important;
+}
+html.dark .bg-slate-100 {
+  background-color: #24262c !important;
+}
+html.dark .border-slate-200,
+html.dark .border-slate-100,
+html.dark .border-slate-300 {
+  border-color: #2c2f36 !important;
+}
+html.dark .text-slate-900 {
+  color: #f8fafc !important;
+}
+html.dark .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+html.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+html.dark .text-slate-600 {
+  color: #94a3b8 !important;
+}
+html.dark .text-slate-500 {
+  color: #64748b !important;
+}
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #15171b !important;
+  color: #f1f5f9 !important;
+  border-color: #2c2f36 !important;
+}
+html.dark .bg-brand-50,
+html.dark .bg-brand-50\/95,
+html.dark .bg-brand-50\/40,
+html.dark .bg-brand-50\/50 {
+  background-color: rgba(79, 70, 229, 0.16) !important;
+}
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+html.dark .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.14) !important;
+}
+html.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+html.dark .border-brand-200,
+html.dark .border-brand-300 {
+  border-color: rgba(99, 102, 241, 0.35) !important;
+}
+
+/* Subtle custom scrollbars for dense data tables & sidebars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.65);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
