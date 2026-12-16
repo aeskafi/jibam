@@ -102,14 +102,11 @@ jobs:
           npm version "${TAG_VERSION}" --no-git-tag-version --allow-same-version
 
       - name: Package Electron installers
-        run: ${{ matrix.build_cmd }}
+        run: ${{ matrix.build_cmd }} -- --publish never
         env:
-          # Allow unsigned builds when Apple/Windows signing certs are not configured.
-          # To enable signing later, add CSC_LINK / CSC_KEY_PASSWORD secrets and remove this override.
-          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK != '' }}
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Disable macOS/Windows code-signing auto-discovery for unsigned open-source builds.
+          # Do NOT set empty CSC_LINK="" because electron-builder resolves "" to the repo directory!
+          CSC_IDENTITY_AUTO_DISCOVERY: false
 
       - name: List built release artifacts
         shell: bash
