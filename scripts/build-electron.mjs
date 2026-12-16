@@ -13,7 +13,10 @@ await Promise.all([
     target: 'node20',
     format: 'cjs',
     outfile: path.join(root, 'dist-electron/main.cjs'),
-    external: ['electron', 'better-sqlite3', 'nodemailer', 'node-cron', 'archiver', 'archiver-zip-encrypted'],
+    // Only keep Electron runtime and native C++ addons external; bundle pure-JS
+    // Node dependencies so electron-builder cannot drop/mis-hoist transitive deps
+    // (e.g. archiver -> zip-stream -> archiver-utils).
+    external: ['electron', 'better-sqlite3'],
     sourcemap: true,
     alias: {
       '@shared': path.join(root, 'src/shared'),

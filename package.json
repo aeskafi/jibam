@@ -1,6 +1,6 @@
 {
   "name": "jibam",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Offline-first Personal & Household Double-Entry Wallet Accounting Desktop Application",
   "main": "dist-electron/main.cjs",
   "homepage": "https://github.com/aeskafi/jibam#readme",

@@ -34,8 +34,9 @@ fi
 if [[ "${1:-}" == "--package" ]]; then
   echo "[Jibam] Packaging latest Linux AppImage..."
   ./node_modules/.bin/electron-builder --linux AppImage --publish never -c.electronVersion=33.4.11 -c.npmRebuild=false
-  echo "[Jibam] Launching Jibam-1.0.0.AppImage..."
-  exec "$ROOT_DIR/release/Jibam-1.0.0.AppImage" --no-sandbox
+  APP_VERSION="$(node -p "require('./package.json').version")"
+  echo "[Jibam] Launching Jibam-${APP_VERSION}.AppImage..."
+  exec "$ROOT_DIR/release/Jibam-${APP_VERSION}.AppImage" --no-sandbox
 else
   echo "[Jibam] Launching latest Jibam Desktop..."
   exec "$ROOT_DIR/node_modules/.bin/electron" "$ROOT_DIR" --no-sandbox
