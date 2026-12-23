@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProgressBar } from '../components/ProgressBar';
 import { SecuritySettingsPanel } from '../components/SecuritySettingsPanel';
+import { GoogleDriveBackupPanel } from '../components/GoogleDriveBackupPanel';
 import {
   Download,
   Upload,
   Mail,
+  Cloud,
   CheckCircle2,
   Trash2,
   AlertTriangle,
@@ -34,7 +36,7 @@ interface SettingsPageProps {
   onSecurityChanged?: (status: SecurityStatus) => void;
 }
 
-type SettingsSection = 'general' | 'security' | 'fx' | 'email' | 'data';
+type SettingsSection = 'general' | 'security' | 'fx' | 'googleDrive' | 'email' | 'data';
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({
   settings,
@@ -217,6 +219,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     { id: 'general', label: t('settings.nav.general'), icon: <Globe className="h-4 w-4" /> },
     { id: 'security', label: t('settings.nav.security'), icon: <ShieldCheck className="h-4 w-4" /> },
     { id: 'fx', label: t('settings.nav.fx'), icon: <Coins className="h-4 w-4" /> },
+    { id: 'googleDrive', label: t('settings.nav.googleDrive'), icon: <Cloud className="h-4 w-4" /> },
     { id: 'email', label: t('settings.nav.email'), icon: <Mail className="h-4 w-4" /> },
     { id: 'data', label: t('settings.nav.data'), icon: <Database className="h-4 w-4" /> },
   ];
@@ -563,6 +566,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 </button>
               </div>
             </form>
+          )}
+
+          {section === 'googleDrive' && (
+            <GoogleDriveBackupPanel onRestored={onRefreshAll} />
           )}
 
           {section === 'data' && (

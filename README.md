@@ -62,10 +62,12 @@ Most personal finance apps either lock your financial history in the cloud, brea
 - **Wallets & Safe**: Track Checking, Credit Cards (with credit limit tracking), Physical Cash, Multi-Currency Safes (per-currency sub-balances), Digital Wallets, and Transit accounts, with 1-click balance reconciliation and archive support.
 - **Entities & Person Ledgers**: Track merchants, employers/clients, and friends/family separately. Split expenses with one or multiple people, track loans (`RECEIVABLE` / `PAYABLE`), record settlements, waive debt (non-cash), reconcile person balances, and merge duplicate entities while preserving import aliases.
 - **Recurring Subscriptions**: Schedule monthly or yearly bills with automatic logging on due dates.
+- **Quick Duplicate Transaction**: One-click inline duplicate action on every transaction row to pre-fill the transaction modal (defaulting the date to today) for fast editing and saving as a new entry.
 
 ### 5. Adaptive Excel / CSV / JSON Import & Safe Backups
 - **Smart Import Wizard**: Drag-and-drop `.xlsx`, `.xls`, `.csv`, `.json`, or `.json.gz` files. Auto-detects layout patterns (debit/credit, signed amounts, multi-currency, canonical), normalizes mixed Jalali/Turkish/ISO/Excel dates, skips summary/error rows, and clusters noisy merchant names using fuzzy matching.
 - **Full Snapshot Backup & Safe Restore**: Export to `.sqlite`, `.json.gz`, or `.xlsx`; restore cleanly with an automatic pre-restore safety backup first.
+- **Google Drive Encrypted Backups**: Optional Google Sign-In (Desktop OAuth 2.0 + PKCE) that uploads client-side **AES-256-GCM encrypted** snapshots (`JIBAMGD1`) to your private Google Drive `appDataFolder`, with scheduled auto-backups (`DAILY`, `WEEKLY`, `MONTHLY`), retention pruning, and one-click restore. Credentials and passphrases are protected locally via OS `safeStorage`.
 - **Automated Email Backups**: Optional scheduled backups (`DAILY`, `WEEKLY`, `MONTHLY`) via SMTP with AES-256 password-protected `.zip` attachments.
 
 ---
@@ -159,6 +161,7 @@ jibam/
 │   │       ├── reports.ts       # PDF (Chromium), multi-sheet XLSX, CSV, HTML & JSON exporter
 │   │       ├── fx.ts            # Live FX (open.er-api.com -> frankfurter.app) + offline cache
 │   │       ├── backup.ts        # .sqlite, sanitized .json.gz, .xlsx export; safe restore; AES ZIP
+│   │       ├── googleDrive.ts   # Google OAuth 2.0 PKCE + AES-256-GCM Drive appDataFolder backups
 │   │       └── emailScheduler.ts# node-cron + Nodemailer automated email backups
 │   ├── shared/                  # Shared between Main, Renderer, and Tests
 │   │   ├── types.ts             # Domain, DB, report & security TypeScript interfaces
@@ -171,7 +174,7 @@ jibam/
 │   └── renderer/                # React 19 + Tailwind CSS Frontend
 │       ├── App.tsx              # App shell, lock gate, quick-lock, shortcuts, theme/lang switcher
 │       ├── i18n/                # Translations (en, fa RTL, tr)
-│       ├── components/          # LockScreen, PatternGrid, SecuritySettingsPanel, TransactionModal, SmartDatePicker
+│       ├── components/          # LockScreen, PatternGrid, SecuritySettingsPanel, GoogleDriveBackupPanel, TransactionModal, SmartDatePicker
 │       └── pages/               # Dashboard, Ledger, Reports, Categories, Wallets, Entities, Recurring, Import, Settings
 ├── scripts/
 │   ├── build-electron.mjs       # esbuild bundler for Electron main & preload
@@ -179,6 +182,7 @@ jibam/
 └── tests/
     ├── ledger.test.ts           # Double-entry, splits, categories merge, reports & export tests
     ├── calendar-etl.test.ts     # Dual-calendar & adaptive ETL tests
+    ├── google-drive.test.ts     # AES-256-GCM Drive encryption & snapshot roundtrip tests
     └── security.test.ts         # App lock, brute-force cooldown, AES-256 vault & safeStorage tests
 ```
 

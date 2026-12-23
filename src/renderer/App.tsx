@@ -82,6 +82,7 @@ export const App: React.FC = () => {
   const [subscriptions, setSubscriptions] = useState<RecurringSubscription[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+  const [duplicateTx, setDuplicateTx] = useState<Transaction | null>(null);
   const [modalPreset, setModalPreset] = useState<{
     txType?: TxType;
     sourceWalletId?: number;
@@ -236,6 +237,7 @@ export const App: React.FC = () => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
         e.preventDefault();
         setEditingTx(null);
+        setDuplicateTx(null);
         setModalPreset(null);
         setModalOpen(true);
       } else if (
@@ -248,6 +250,7 @@ export const App: React.FC = () => {
       ) {
         e.preventDefault();
         setEditingTx(null);
+        setDuplicateTx(null);
         setModalPreset(null);
         setModalOpen(true);
       }
@@ -488,6 +491,7 @@ export const App: React.FC = () => {
             <button
               onClick={() => {
                 setEditingTx(null);
+                setDuplicateTx(null);
                 setModalPreset(null);
                 setModalOpen(true);
               }}
@@ -520,6 +524,7 @@ export const App: React.FC = () => {
               onRefresh={loadAll}
               onNewTx={() => {
                 setEditingTx(null);
+                setDuplicateTx(null);
                 setModalPreset(null);
                 setModalOpen(true);
               }}
@@ -538,11 +543,19 @@ export const App: React.FC = () => {
               onChangeEntityFilter={setLedgerEntityFilter}
               onNewTx={() => {
                 setEditingTx(null);
+                setDuplicateTx(null);
                 setModalPreset(null);
                 setModalOpen(true);
               }}
               onEditTx={(tx) => {
                 setEditingTx(tx);
+                setDuplicateTx(null);
+                setModalPreset(null);
+                setModalOpen(true);
+              }}
+              onDuplicateTx={(tx) => {
+                setEditingTx(null);
+                setDuplicateTx(tx);
                 setModalPreset(null);
                 setModalOpen(true);
               }}
@@ -567,6 +580,7 @@ export const App: React.FC = () => {
               onConsumeInitialFilter={() => setReportInitialFilter(null)}
               onEditTx={(tx) => {
                 setEditingTx(tx);
+                setDuplicateTx(null);
                 setModalPreset(null);
                 setModalOpen(true);
               }}
@@ -594,6 +608,7 @@ export const App: React.FC = () => {
               onRefresh={loadAll}
               onQuickTx={(walletId, txType) => {
                 setEditingTx(null);
+                setDuplicateTx(null);
                 setModalPreset({ sourceWalletId: walletId, txType });
                 setModalOpen(true);
               }}
@@ -609,6 +624,7 @@ export const App: React.FC = () => {
               onRefresh={loadAll}
               onEditTx={(tx) => {
                 setEditingTx(tx);
+                setDuplicateTx(null);
                 setModalPreset(null);
                 setModalOpen(true);
               }}
@@ -651,13 +667,17 @@ export const App: React.FC = () => {
 
       <TransactionModal
         isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          setModalOpen(false);
+          setDuplicateTx(null);
+        }}
         onSaved={loadAll}
         settings={settings}
         wallets={activeWallets}
         categories={categories}
         entities={entities}
         editingTx={editingTx}
+        duplicateTx={duplicateTx}
         initialPreset={modalPreset}
       />
     </div>

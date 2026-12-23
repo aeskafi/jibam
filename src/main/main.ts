@@ -9,6 +9,7 @@ import {
   Menu,
   powerMonitor,
   safeStorage,
+  shell,
   systemPreferences,
 } from 'electron';
 import Database from 'better-sqlite3';
@@ -18,6 +19,7 @@ import { LedgerRepository } from './db/ledger';
 import { FxService } from './services/fx';
 import { BackupService } from './services/backup';
 import { EmailBackupScheduler } from './services/emailScheduler';
+import { GoogleDriveBackupService } from './services/googleDrive';
 import { ReportService } from './services/reports';
 import { createOsBiometricAdapter } from './services/biometrics';
 import { SecurityService } from './services/security';
@@ -27,6 +29,7 @@ import type {
   CategoryPatch,
   DashboardFilter,
   Entity,
+  GoogleDriveConfigPatch,
   ImportCommitPayload,
   JibamSnapshotPayload,
   LockMethod,
@@ -45,6 +48,7 @@ let ledger: LedgerRepository | null = null;
 let fxService: FxService | null = null;
 let backupService: BackupService | null = null;
 let emailScheduler: EmailBackupScheduler | null = null;
+let googleDriveService: GoogleDriveBackupService | null = null;
 let reportService: ReportService | null = null;
 let securityService: SecurityService;
 
@@ -98,6 +102,8 @@ async function renderHtmlToPdf(
 function closeDatabaseServices(): void {
   emailScheduler?.stop();
   emailScheduler = null;
+  googleDriveService?.stop();
+  googleDriveService = null;
   if (db) {
     try {
       db.pragma('wal_checkpoint(TRUNCATE)');
@@ -133,6 +139,12 @@ function openDatabaseServices(): void {
   emailScheduler = new EmailBackupScheduler(ledger, backupService, (raw) =>
     securityService.decryptSmtpJson(raw)
   );
+  googleDriveService = new GoogleDriveBackupService(
+    userData,
+    backupService,
+    safeStorage,
+    (url) => shell.openExternal(url)
+  );
   reportService = new ReportService(ledger, renderHtmlToPdf);
 
   // Sync display prefs into security.json so Lock Screen matches language & theme before unlock
@@ -141,6 +153,7 @@ function openDatabaseServices(): void {
 
   ledger.processDueRecurring();
   emailScheduler.reloadSchedule();
+  googleDriveService.reloadSchedule();
 }
 
 function initSecurityAndDatabase(): void {
@@ -468,6 +481,30 @@ function registerIpc(): void {
   });
 
   handleUnlocked('backup:sendEmailNow', () => emailScheduler!.sendBackupNow());
+
+  // --- Google Drive Encrypted Backup IPC ---
+  handleUnlocked('googleDrive:getStatus', () => googleDriveService!.getStatus());
+  handleUnlocked('googleDrive:updateConfig', (_e, patch: GoogleDriveConfigPatch) =>
+    googleDriveService!.updateConfig(patch)
+  );
+  handleUnlocked('googleDrive:connect', () => googleDriveService!.connect());
+  handleUnlocked('googleDrive:disconnect', () => googleDriveService!.disconnect());
+  handleUnlocked('googleDrive:backupNow', () => googleDriveService!.backupNow());
+  handleUnlocked('googleDrive:listBackups', () => googleDriveService!.listBackups());
+  handleUnlocked(
+    'googleDrive:restoreBackup',
+    async (_e, fileId: string, passphrase?: string) => {
+      const sendProgress = (p: import('../shared/types').TaskProgress) => {
+        mainWindow?.webContents.send('task:progress', p);
+      };
+      const restored = await googleDriveService!.restoreBackup(fileId, passphrase, sendProgress);
+      emailScheduler?.reloadSchedule();
+      return restored;
+    }
+  );
+  handleUnlocked('googleDrive:deleteBackup', (_e, fileId: string) =>
+    googleDriveService!.deleteBackup(fileId)
+  );
 }
 
 function configureApplicationMenu(): void {

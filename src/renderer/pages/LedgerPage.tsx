@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Search, Pencil, Trash2, X, Users, ChevronLeft, ChevronRight, RotateCcw, BarChart3 } from 'lucide-react';
+import { Plus, Search, Copy, Pencil, Trash2, X, Users, ChevronLeft, ChevronRight, RotateCcw, BarChart3 } from 'lucide-react';
 import { formatMoney } from '../../shared/currencies';
 import { formatDisplayDate } from '../../shared/calendar';
 import { SmartDatePicker } from '../components/SmartDatePicker';
@@ -26,6 +26,7 @@ interface LedgerPageProps {
   onChangeEntityFilter?: (entityId: number | null) => void;
   onNewTx: () => void;
   onEditTx: (tx: Transaction) => void;
+  onDuplicateTx: (tx: Transaction) => void;
   onDeleteTx: (id: number) => void;
   onOpenInReports?: (filter: ReportFilter) => void;
 }
@@ -57,6 +58,7 @@ export const LedgerPage: React.FC<LedgerPageProps> = ({
   onChangeEntityFilter,
   onNewTx,
   onEditTx,
+  onDuplicateTx,
   onDeleteTx,
   onOpenInReports,
 }) => {
@@ -520,13 +522,25 @@ export const LedgerPage: React.FC<LedgerPageProps> = ({
 
                         <div className="flex items-center gap-1">
                           <button
+                            onClick={() => onDuplicateTx(tx)}
+                            title={t('tx.duplicateTransaction')}
+                            aria-label={t('tx.duplicateTransaction')}
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand-600"
+                          >
+                            <Copy className="h-4 w-4" />
+                          </button>
+                          <button
                             onClick={() => onEditTx(tx)}
+                            title={t('tx.editTransaction')}
+                            aria-label={t('tx.editTransaction')}
                             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand-600"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
                           <button
                             onClick={() => onDeleteTx(tx.id)}
+                            title={t('common.delete')}
+                            aria-label={t('common.delete')}
                             className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                           >
                             <Trash2 className="h-4 w-4" />

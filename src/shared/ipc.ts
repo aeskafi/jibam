@@ -11,6 +11,9 @@ import type {
   EntityStatement,
   FxRateCache,
   FxRateResult,
+  GoogleDriveBackupFile,
+  GoogleDriveConfigPatch,
+  GoogleDriveStatus,
   ImportCommitPayload,
   JibamSnapshotPayload,
   LockMethod,
@@ -142,6 +145,19 @@ export interface JibamApi {
     restoreSqlite: () => Promise<{ preRestoreSnapshot: string } | null>;
     restoreJson: () => Promise<SnapshotRestoreResult | null>;
     sendEmailNow: () => Promise<{ ok: boolean; message: string }>;
+  };
+  googleDrive: {
+    getStatus: () => Promise<GoogleDriveStatus>;
+    updateConfig: (patch: GoogleDriveConfigPatch) => Promise<GoogleDriveStatus>;
+    connect: () => Promise<GoogleDriveStatus>;
+    disconnect: () => Promise<GoogleDriveStatus>;
+    backupNow: () => Promise<{ ok: boolean; file: GoogleDriveBackupFile }>;
+    listBackups: () => Promise<GoogleDriveBackupFile[]>;
+    restoreBackup: (
+      fileId: string,
+      passphrase?: string
+    ) => Promise<SnapshotRestoreResult>;
+    deleteBackup: (fileId: string) => Promise<void>;
   };
   onProgress: (callback: (progress: TaskProgress) => void) => () => void;
 }

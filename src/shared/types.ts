@@ -527,3 +527,33 @@ export interface ImportCommitPayload {
     notes?: string;
   }>;
 }
+
+export interface GoogleDriveBackupFile {
+  id: string;
+  name: string;
+  createdTime: string;
+  size: number;
+}
+
+export interface GoogleDriveStatus {
+  configured: boolean;
+  connected: boolean;
+  email: string | null;
+  clientId: string;
+  hasClientSecret: boolean;
+  autoBackupEnabled: boolean;
+  autoBackupSchedule: BackupSchedule;
+  hasBackupPassphrase: boolean;
+  keepLatestCount: number;
+  lastBackupAt: string | null;
+  lastBackupError: string | null;
+}
+
+export interface GoogleDriveConfigPatch {
+  clientId?: string;
+  clientSecret?: string;
+  backupPassphrase?: string;
+  autoBackupEnabled?: boolean;
+  autoBackupSchedule?: BackupSchedule;
+  keepLatestCount?: number;
+}

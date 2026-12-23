@@ -26,6 +26,7 @@ interface TransactionModalProps {
   categories: Category[];
   entities: Entity[];
   editingTx?: Transaction | null;
+  duplicateTx?: Transaction | null;
   initialPreset?: { txType?: TxType; sourceWalletId?: number } | null;
 }
 
@@ -40,6 +41,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   categories,
   entities,
   editingTx,
+  duplicateTx,
   initialPreset,
 }) => {
   const { t } = useTranslation();
@@ -164,33 +166,34 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    if (editingTx) {
+    const seedTx = editingTx ?? duplicateTx;
+    if (seedTx) {
       const m: SegmentMode =
-        editingTx.tx_type === 'TRANSFER' || editingTx.tx_type === 'EXCHANGE'
+        seedTx.tx_type === 'TRANSFER' || seedTx.tx_type === 'EXCHANGE'
           ? 'TRANSFER_FX'
-          : editingTx.tx_type === 'INCOME' || editingTx.tx_type === 'EXPENSE_REFUND'
+          : seedTx.tx_type === 'INCOME' || seedTx.tx_type === 'EXPENSE_REFUND'
           ? 'INCOME'
           : 'EXPENSE';
       setMode(m);
-      setTxDate(editingTx.tx_date);
-      setTxType(editingTx.tx_type);
-      setSourceWalletId(editingTx.source_wallet_id);
-      setTargetWalletId(editingTx.target_wallet_id ?? '');
-      setEntityId(editingTx.entity_id ?? '');
-      setCategoryId(editingTx.category_id ?? '');
-      setOriginalAmount(String(editingTx.original_amount));
-      setOriginalCurrency(editingTx.original_currency);
-      setTargetAmount(editingTx.target_amount != null ? String(editingTx.target_amount) : '');
-      setFxRate(String(editingTx.fx_rate_used));
-      setFxSource(editingTx.fx_source);
-      setSplitEnabled(Boolean(editingTx.split_person_id));
+      setTxDate(editingTx ? editingTx.tx_date : new Date().toISOString().slice(0, 10));
+      setTxType(seedTx.tx_type);
+      setSourceWalletId(seedTx.source_wallet_id);
+      setTargetWalletId(seedTx.target_wallet_id ?? '');
+      setEntityId(seedTx.entity_id ?? '');
+      setCategoryId(seedTx.category_id ?? '');
+      setOriginalAmount(String(seedTx.original_amount));
+      setOriginalCurrency(seedTx.original_currency);
+      setTargetAmount(seedTx.target_amount != null ? String(seedTx.target_amount) : '');
+      setFxRate(String(seedTx.fx_rate_used));
+      setFxSource(seedTx.fx_source);
+      setSplitEnabled(Boolean(seedTx.split_person_id));
       setSplitMode('CUSTOM');
       setSplitEntries(
-        editingTx.split_person_id
-          ? [{ person_id: editingTx.split_person_id, amount: String(editingTx.split_amount ?? 0) }]
+        seedTx.split_person_id
+          ? [{ person_id: seedTx.split_person_id, amount: String(seedTx.split_amount ?? 0) }]
           : []
       );
-      setNotes(editingTx.notes);
+      setNotes(seedTx.notes);
     } else {
       const presetWallet =
         wallets.find((w) => w.id === initialPreset?.sourceWalletId) ?? wallets[0];
@@ -222,7 +225,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setSplitEntries([]);
       setNotes('');
     }
-  }, [isOpen, editingTx, initialPreset, wallets, settings.base_currency]);
+  }, [isOpen, editingTx, duplicateTx, initialPreset, wallets, settings.base_currency]);
 
   const targetWallet = wallets.find((w) => w.id === Number(targetWalletId));
 
@@ -388,7 +391,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       >
         <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
           <h2 className="text-lg font-semibold text-slate-900">
-            {editingTx ? t('tx.editTransaction') : t('tx.newTransaction')}
+            {editingTx
+              ? t('tx.editTransaction')
+              : duplicateTx
+              ? t('tx.duplicateTransaction')
+              : t('tx.newTransaction')}
           </h2>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
             <X className="h-5 w-5" />

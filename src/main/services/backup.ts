@@ -32,7 +32,7 @@ export class BackupService {
     return destPath;
   }
 
-  exportJsonGz(destPath: string): string {
+  buildSnapshotJsonGzBuffer(): Buffer {
     const db = this.ledger.db;
     const rawSettings = db.prepare('SELECT * FROM settings').all() as Array<Record<string, unknown>>;
     const sanitizedSettings = rawSettings.map((row) => {
@@ -61,7 +61,11 @@ export class BackupService {
       fx_rates_cache: db.prepare('SELECT * FROM fx_rates_cache').all(),
       recurring_subscriptions: db.prepare('SELECT * FROM recurring_subscriptions').all(),
     };
-    const gz = zlib.gzipSync(Buffer.from(JSON.stringify(snapshot, null, 2), 'utf-8'));
+    return zlib.gzipSync(Buffer.from(JSON.stringify(snapshot, null, 2), 'utf-8'));
+  }
+
+  exportJsonGz(destPath: string): string {
+    const gz = this.buildSnapshotJsonGzBuffer();
     fs.writeFileSync(destPath, gz);
     return destPath;
   }
@@ -195,11 +199,10 @@ export class BackupService {
     return { ...result, preRestoreSnapshot };
   }
 
-  async restoreFromJsonSnapshot(
-    sourcePath: string,
+  async restoreFromJsonBuffer(
+    rawBuf: Buffer,
     onProgress?: (progress: TaskProgress) => void
   ): Promise<SnapshotRestoreResult> {
-    const rawBuf = fs.readFileSync(sourcePath);
     const hasGzipHeader = rawBuf.length >= 2 && rawBuf[0] === 0x1f && rawBuf[1] === 0x8b;
     const jsonText = hasGzipHeader
       ? zlib.gunzipSync(rawBuf).toString('utf-8')
@@ -219,5 +222,13 @@ export class BackupService {
     }
 
     return this.restoreFromJsonPayload(parsed, onProgress);
+  }
+
+  async restoreFromJsonSnapshot(
+    sourcePath: string,
+    onProgress?: (progress: TaskProgress) => void
+  ): Promise<SnapshotRestoreResult> {
+    const rawBuf = fs.readFileSync(sourcePath);
+    return this.restoreFromJsonBuffer(rawBuf, onProgress);
   }
 }

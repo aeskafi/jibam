@@ -105,6 +105,17 @@ const api: JibamApi = {
     restoreJson: () => ipcRenderer.invoke('backup:restoreJson'),
     sendEmailNow: () => ipcRenderer.invoke('backup:sendEmailNow'),
   },
+  googleDrive: {
+    getStatus: () => ipcRenderer.invoke('googleDrive:getStatus'),
+    updateConfig: (patch) => ipcRenderer.invoke('googleDrive:updateConfig', patch),
+    connect: () => ipcRenderer.invoke('googleDrive:connect'),
+    disconnect: () => ipcRenderer.invoke('googleDrive:disconnect'),
+    backupNow: () => ipcRenderer.invoke('googleDrive:backupNow'),
+    listBackups: () => ipcRenderer.invoke('googleDrive:listBackups'),
+    restoreBackup: (fileId, passphrase) =>
+      ipcRenderer.invoke('googleDrive:restoreBackup', fileId, passphrase),
+    deleteBackup: (fileId) => ipcRenderer.invoke('googleDrive:deleteBackup', fileId),
+  },
   onProgress: (callback) => {
     const listener = (_event: unknown, progress: Parameters<typeof callback>[0]) => {
       callback(progress);
