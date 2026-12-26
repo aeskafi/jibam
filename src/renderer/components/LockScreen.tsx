@@ -43,6 +43,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ status, onUnlocked }) =>
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [patternError, setPatternError] = useState(false);
+  const [patternSuccess, setPatternSuccess] = useState(false);
   const [cooldownSec, setCooldownSec] = useState<number>(0);
 
   // Sync cooldown countdown from lockedUntilIso
@@ -72,12 +73,18 @@ export const LockScreen: React.FC<LockScreenProps> = ({ status, onUnlocked }) =>
     setBusy(true);
     setErrorMsg(null);
     setPatternError(false);
+    setPatternSuccess(false);
     try {
       const res = await window.jibamApi.security.unlock(unlockMethod, value);
       if (res.ok) {
         setPin('');
         setPassword('');
-        onUnlocked();
+        if (unlockMethod === 'PATTERN') {
+          setPatternSuccess(true);
+          setTimeout(() => onUnlocked(), 260);
+        } else {
+          onUnlocked();
+        }
         return;
       }
       setErrorMsg(res.error || t('common.error'));
@@ -284,6 +291,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ status, onUnlocked }) =>
             <PatternGrid
               disabled={busy || cooldownSec > 0}
               error={patternError}
+              success={patternSuccess}
               onComplete={(pts) => {
                 if (pts.length < 4) {
                   setPatternError(true);

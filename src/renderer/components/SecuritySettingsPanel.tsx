@@ -37,6 +37,7 @@ export const SecuritySettingsPanel: React.FC<SecuritySettingsPanelProps> = ({
   const [patternStep, setPatternStep] = useState<'IDLE' | 'DRAW_FIRST' | 'DRAW_CONFIRM'>('IDLE');
   const [firstPattern, setFirstPattern] = useState<number[]>([]);
   const [patternErr, setPatternErr] = useState(false);
+  const [patternOk, setPatternOk] = useState(false);
 
   // Password form state
   const [passInput, setPassInput] = useState('');
@@ -103,7 +104,11 @@ export const SecuritySettingsPanel: React.FC<SecuritySettingsPanelProps> = ({
     setNotice(null);
     if (patternStep === 'DRAW_FIRST') {
       setFirstPattern(pts);
-      setPatternStep('DRAW_CONFIRM');
+      setPatternOk(true);
+      setTimeout(() => {
+        setPatternOk(false);
+        setPatternStep('DRAW_CONFIRM');
+      }, 360);
       return;
     }
     if (patternStep === 'DRAW_CONFIRM') {
@@ -115,11 +120,15 @@ export const SecuritySettingsPanel: React.FC<SecuritySettingsPanelProps> = ({
         setTimeout(() => setPatternErr(false), 600);
         return;
       }
+      setPatternOk(true);
       await runAction(
         async () => {
           const next = await window.jibamApi.security.setPattern(pts);
           setFirstPattern([]);
-          setPatternStep('IDLE');
+          setTimeout(() => {
+            setPatternOk(false);
+            setPatternStep('IDLE');
+          }, 320);
           return next;
         },
         t('security.patternSaved')
@@ -380,9 +389,10 @@ export const SecuritySettingsPanel: React.FC<SecuritySettingsPanelProps> = ({
                 : t('security.patternDrawConfirm')}
             </div>
             <PatternGrid
-              size={220}
+              size={228}
               disabled={busy}
               error={patternErr}
+              success={patternOk}
               onComplete={(pts) => void handlePatternDrawn(pts)}
             />
           </div>
