@@ -430,52 +430,85 @@ function registerIpc(): void {
     return res;
   });
 
+  const getDefaultSavePath = (filename: string): string => {
+    try {
+      return path.join(app.getPath('documents'), filename);
+    } catch {
+      return path.join(app.getPath('home'), filename);
+    }
+  };
+
+  const showSaveDialogAttached = (options: Electron.SaveDialogOptions) =>
+    mainWindow && !mainWindow.isDestroyed()
+      ? dialog.showSaveDialog(mainWindow, options)
+      : dialog.showSaveDialog(options);
+
+  const showOpenDialogAttached = (options: Electron.OpenDialogOptions) =>
+    mainWindow && !mainWindow.isDestroyed()
+      ? dialog.showOpenDialog(mainWindow, options)
+      : dialog.showOpenDialog(options);
+
   handleUnlocked('backup:exportSqlite', async () => {
-    const res = await dialog.showSaveDialog({
-      defaultPath: `jibam-backup-${new Date().toISOString().slice(0, 10)}.sqlite`,
+    const res = await showSaveDialogAttached({
+      defaultPath: getDefaultSavePath(`jibam-backup-${new Date().toISOString().slice(0, 10)}.sqlite`),
       filters: [{ name: 'SQLite Database', extensions: ['sqlite', 'db'] }],
     });
     if (res.canceled || !res.filePath) return null;
-    return backupService!.exportSqlite(res.filePath);
+    if (!backupService) {
+      throw new Error('Backup service is unavailable.');
+    }
+    return backupService.exportSqlite(res.filePath);
   });
 
   handleUnlocked('backup:exportJsonGz', async () => {
-    const res = await dialog.showSaveDialog({
-      defaultPath: `jibam-snapshot-${new Date().toISOString().slice(0, 10)}.json.gz`,
-      filters: [{ name: 'Gzipped JSON', extensions: ['json.gz', 'gz'] }],
+    const res = await showSaveDialogAttached({
+      defaultPath: getDefaultSavePath(`jibam-snapshot-${new Date().toISOString().slice(0, 10)}.json.gz`),
+      filters: [{ name: 'Gzipped JSON', extensions: ['gz'] }],
     });
     if (res.canceled || !res.filePath) return null;
-    return backupService!.exportJsonGz(res.filePath);
+    if (!backupService) {
+      throw new Error('Backup service is unavailable.');
+    }
+    return backupService.exportJsonGz(res.filePath);
   });
 
   handleUnlocked('backup:exportXlsx', async () => {
-    const res = await dialog.showSaveDialog({
-      defaultPath: `jibam-ledger-${new Date().toISOString().slice(0, 10)}.xlsx`,
+    const res = await showSaveDialogAttached({
+      defaultPath: getDefaultSavePath(`jibam-ledger-${new Date().toISOString().slice(0, 10)}.xlsx`),
       filters: [{ name: 'Excel Workbook', extensions: ['xlsx'] }],
     });
     if (res.canceled || !res.filePath) return null;
-    return backupService!.exportXlsx(res.filePath);
+    if (!backupService) {
+      throw new Error('Backup service is unavailable.');
+    }
+    return backupService.exportXlsx(res.filePath);
   });
 
   handleUnlocked('backup:restoreSqlite', async () => {
-    const res = await dialog.showOpenDialog({
+    const res = await showOpenDialogAttached({
       properties: ['openFile'],
       filters: [{ name: 'SQLite Database', extensions: ['sqlite', 'db'] }],
     });
     if (res.canceled || res.filePaths.length === 0) return null;
-    return backupService!.restoreFromSqlite(res.filePaths[0]);
+    if (!backupService) {
+      throw new Error('Backup service is unavailable.');
+    }
+    return backupService.restoreFromSqlite(res.filePaths[0]);
   });
 
   handleUnlocked('backup:restoreJson', async () => {
-    const res = await dialog.showOpenDialog({
+    const res = await showOpenDialogAttached({
       properties: ['openFile'],
       filters: [{ name: 'Jibam Snapshot (.json, .json.gz, .gz)', extensions: ['json', 'gz'] }],
     });
     if (res.canceled || res.filePaths.length === 0) return null;
+    if (!backupService) {
+      throw new Error('Backup service is unavailable.');
+    }
     const sendProgress = (p: import('../shared/types').TaskProgress) => {
       mainWindow?.webContents.send('task:progress', p);
     };
-    const restored = await backupService!.restoreFromJsonSnapshot(res.filePaths[0], sendProgress);
+    const restored = await backupService.restoreFromJsonSnapshot(res.filePaths[0], sendProgress);
     emailScheduler?.reloadSchedule();
     return restored;
   });

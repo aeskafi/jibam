@@ -170,6 +170,29 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     }
   };
 
+  const handleExport = async (label: string, exportFn: () => Promise<string | null>) => {
+    setStatusIsError(false);
+    setStatusMsg('');
+    setTaskProgress({
+      percent: 50,
+      message: `Exporting ${label}...`,
+      indeterminate: true,
+    });
+    try {
+      const p = await exportFn();
+      if (p) {
+        setStatusIsError(false);
+        setStatusMsg(`Exported: ${p}`);
+      }
+    } catch (err) {
+      console.error(`Failed to export ${label}:`, err);
+      setStatusIsError(true);
+      setStatusMsg(err instanceof Error ? err.message : t('common.error'));
+    } finally {
+      setTaskProgress(null);
+    }
+  };
+
   const handleRestore = async () => {
     setStatusIsError(false);
     setTaskProgress({
@@ -580,31 +603,25 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 </h3>
                 <div className="flex flex-wrap gap-3">
                   <button
-                    onClick={async () => {
-                      const p = await window.jibamApi.backup.exportSqlite();
-                      if (p) setStatusMsg(`Exported: ${p}`);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    onClick={() => handleExport('SQLite backup', () => window.jibamApi.backup.exportSqlite())}
+                    disabled={Boolean(taskProgress)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                   >
                     <Download className="h-4 w-4" />
                     {t('settings.exportSqlite')}
                   </button>
                   <button
-                    onClick={async () => {
-                      const p = await window.jibamApi.backup.exportJsonGz();
-                      if (p) setStatusMsg(`Exported: ${p}`);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    onClick={() => handleExport('JSON.gz snapshot', () => window.jibamApi.backup.exportJsonGz())}
+                    disabled={Boolean(taskProgress)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                   >
                     <Download className="h-4 w-4" />
                     {t('settings.exportJsonGz')}
                   </button>
                   <button
-                    onClick={async () => {
-                      const p = await window.jibamApi.backup.exportXlsx();
-                      if (p) setStatusMsg(`Exported: ${p}`);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    onClick={() => handleExport('XLSX workbook', () => window.jibamApi.backup.exportXlsx())}
+                    disabled={Boolean(taskProgress)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                   >
                     <Download className="h-4 w-4" />
                     {t('settings.exportXlsx')}

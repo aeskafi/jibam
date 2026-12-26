@@ -731,10 +731,26 @@ describe('Double-Entry LedgerRepository', () => {
         path.join(tmpDir, 'src.sqlite'),
         path.join(tmpDir, 'backups-src')
       );
-      const gzPath = path.join(tmpDir, 'jibam-snapshot-test.json.gz');
+      const gzPath = path.join(tmpDir, 'nested', 'jibam-snapshot-test.json.gz');
       const plainGzPath = path.join(tmpDir, 'jibam-snapshot-test.gz');
+      const sqlitePath = path.join(tmpDir, 'nested', 'jibam-backup-test.sqlite');
+      const xlsxPath = path.join(tmpDir, 'nested', 'jibam-ledger-test.xlsx');
       backup1.exportJsonGz(gzPath);
       fs.copyFileSync(gzPath, plainGzPath);
+      await backup1.exportSqlite(sqlitePath);
+      backup1.exportXlsx(xlsxPath);
+
+      expect(fs.existsSync(sqlitePath) && fs.statSync(sqlitePath).size > 0).toBe(true);
+      expect(fs.existsSync(xlsxPath) && fs.statSync(xlsxPath).size > 0).toBe(true);
+      const sqliteProbe = new Database(sqlitePath, { readonly: true });
+      try {
+        const txCount = sqliteProbe.prepare('SELECT COUNT(*) as c FROM transactions').get() as {
+          c: number;
+        };
+        expect(txCount.c).toBe(1);
+      } finally {
+        sqliteProbe.close();
+      }
 
       for (const filePath of [gzPath, plainGzPath]) {
         const ledger2 = createTestLedger();

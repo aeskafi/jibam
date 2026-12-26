@@ -28,6 +28,7 @@ export class BackupService {
   }
 
   async exportSqlite(destPath: string): Promise<string> {
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
     await this.ledger.db.backup(destPath);
     return destPath;
   }
@@ -65,12 +66,14 @@ export class BackupService {
   }
 
   exportJsonGz(destPath: string): string {
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
     const gz = this.buildSnapshotJsonGzBuffer();
     fs.writeFileSync(destPath, gz);
     return destPath;
   }
 
   exportXlsx(destPath: string): string {
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
     const db = this.ledger.db;
     const wb = XLSX.utils.book_new();
 
@@ -96,12 +99,13 @@ export class BackupService {
       )
       .all();
 
+    const wallets = this.ledger.listWalletsWithBalances(true).map((w) => ({
+      ...w,
+      sub_balances: w.sub_balances ? JSON.stringify(w.sub_balances) : '',
+    }));
+
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(txs), 'Transactions');
-    XLSX.utils.book_append_sheet(
-      wb,
-      XLSX.utils.json_to_sheet(this.ledger.listWalletsWithBalances(true)),
-      'Wallets'
-    );
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(wallets), 'Wallets');
     XLSX.utils.book_append_sheet(
       wb,
       XLSX.utils.json_to_sheet(this.ledger.listEntities()),
@@ -113,7 +117,8 @@ export class BackupService {
       'Categories'
     );
 
-    XLSX.writeFile(wb, destPath);
+    const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+    fs.writeFileSync(destPath, buf);
     return destPath;
   }
 
